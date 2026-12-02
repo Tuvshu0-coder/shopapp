@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  pom.xml = Maven's project file. IntelliJ reads it when you open this folder.
+
+  In class (Eclipse "Dynamic Web Project") the three jars are copied by hand into
+  src/main/webapp/WEB-INF/lib:
+    - mysql-connector-j-8.4.0.jar          (JDBC driver: Java <-> MySQL)
+    - jakarta.servlet.jsp.jstl-api-3.0.1.jar (JSTL: the <c:forEach>, <c:if> tags - the "rules")
+    - jakarta.servlet.jsp.jstl-3.0.1.jar     (JSTL: the code that actually runs those tags)
+  Here Maven downloads the same three jars from the list below.
+  Tomcat 11 is also added as a library, so server.WebLauncher can start it from IntelliJ.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>lesson10</groupId>
+    <artifactId>Lesson10</artifactId>
+    <version>1.0</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <tomcat.version>11.0.10</tomcat.version>
+    </properties>
+
+    <dependencies>
+        <!-- JDBC driver (same version as the jar in the lesson zip) -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.4.0</version>
+        </dependency>
+
+        <!-- JSTL 3.0.1 = the two JSTL jars from the lesson zip (API + implementation) -->
+        <dependency>
+            <groupId>jakarta.servlet.jsp.jstl</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+            <version>3.0.1</version>
+            <!-- Tomcat 11 brings its own (newer) servlet API; the old 6.0.0 jar makes sendRedirect fail -->
+            <exclusions>
+                <exclusion>
+                    <groupId>jakarta.servlet</groupId>
+                    <artifactId>jakarta.servlet-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.web</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl</artifactId>
+            <version>3.0.1</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>jakarta.servlet</groupId>
+                    <artifactId>jakarta.servlet-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- Tomcat 11 as a library: core = Servlets, jasper = JSP and EL ${...} -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-core</artifactId>
+            <version>${tomcat.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-jasper</artifactId>
+            <version>${tomcat.version}</version>
+        </dependency>
+    </dependencies>
+</project>
