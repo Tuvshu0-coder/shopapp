@@ -54,8 +54,27 @@ public class Main {
             Product p100 = productDAO.findById(100);
             System.out.println(p100 == null ? "There is no product with the specified ID." : p100.getName());
 
+
+            UserDAO userDAO = new UserDAO();
+            String[][] tests = {{"admin", "admin"},{"user","user"},{"admin","wrong"}};
+
+            for(String[] t : tests) {
+                User u = userDAO.findByNameAndPassword(t[0], t[1]);
+                if (u != null){
+                    System.out.println("role:" + u.getRole());
+                }else{
+                    System.out.println("There is no user with the name or password.");
+                }
+            }
+            List<Product> inStock = productDAO.findInStock();
+            System.out.println(inStock.size() + " products in stock");
+            for(Product p : inStock){
+                System.out.println(p.getName());
+            }
+
             // STEP 5: this DELETES Wool Socks (id 8). Run sql/shopdb_setup.sql afterwards to restore it.
             // Running Main twice prints result:0 the 2nd time (already deleted).
+
             System.out.println("\n=== ProductDAO.delete(8) ===");
             System.out.println("result:" + productDAO.delete(8));
 
@@ -70,7 +89,6 @@ public class Main {
             }
 
             System.out.println("\n=== UserDAO.findByNameAndPassword ===");
-            UserDAO userDAO = new UserDAO();
             User admin = userDAO.findByNameAndPassword("admin", "admin");
             System.out.println("admin/admin -> " + (admin == null ? "null" : admin.getRole()));
             System.out.println("admin/wrong -> " + userDAO.findByNameAndPassword("admin", "wrong"));
