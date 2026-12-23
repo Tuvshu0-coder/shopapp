@@ -69,12 +69,13 @@ public class OrderDAO {
     }
 
     // F-18 "By Product": GROUP BY = make one row per product name,
-    // SUM(...) adds up the rows in each group. Sorted by product name.
+    // SUM(...) adds up the rows in each group. Sorted by product ID (same order as the
+    // product list; total test No.33 expects Wireless Mouse before Milk Tea).
     // Uses the COPIED product_name, so deleted products still appear.
     public List<Sales> sumByProduct() throws SQLException {
         String sql = "SELECT product_name AS name, SUM(quantity) AS quantity, "
                    + "SUM(price * quantity) AS amount "
-                   + "FROM orders GROUP BY product_name ORDER BY product_name";
+                   + "FROM orders GROUP BY product_name ORDER BY MIN(product_id)";
         return toSalesList(sql);
     }
 

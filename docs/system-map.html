@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopapp System Map</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --line: #d9d9de;
+  --page: #2f7d5b; --servlet: #3b5fc0; --logic: #a2622a; --db: #8a3fa8;
+  --link: #2f7d5b; --forward: #3b5fc0; --redirect: #c0392b; --calls: #a2622a; --sql: #8a3fa8;
+  --shop: #2f9e6e; --admin: #d08a1e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151517; --panel: #1f1f23; --text: #ececef; --muted: #9a9aa2; --line: #34343a;
+    --page: #5cc497; --servlet: #7d9cff; --logic: #e0a064; --db: #c98ae3;
+    --link: #5cc497; --forward: #7d9cff; --redirect: #ff7b6b; --calls: #e0a064; --sql: #c98ae3;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151517; --panel: #1f1f23; --text: #ececef; --muted: #9a9aa2; --line: #34343a;
+  --page: #5cc497; --servlet: #7d9cff; --logic: #e0a064; --db: #c98ae3;
+  --link: #5cc497; --forward: #7d9cff; --redirect: #ff7b6b; --calls: #e0a064; --sql: #c98ae3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { margin: 0 0 4px; font-size: 26px; }
+.lead { margin: 0 0 20px; color: var(--muted); }
+.flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 20px; }
+.flow span.step { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 14px; }
+.flow span.arrow { color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; font-size: 14px; }
+.controls label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.swatch { width: 22px; height: 0; border-top: 3px solid; display: inline-block; }
+.swatch.dash { border-top-style: dashed; }
+.layout { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+.canvas { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+svg { display: block; width: 100%; min-width: 860px; height: auto; }
+.colhead { fill: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.node rect.box { fill: var(--panel); stroke-width: 2; }
+.node { cursor: pointer; transition: opacity .15s; }
+.node:focus { outline: none; }
+.node:focus rect.box, .node.sel rect.box { stroke-width: 3.5; }
+.node text.t { fill: var(--text); font-size: 13.5px; font-weight: 600; }
+.node text.s { fill: var(--muted); font-size: 11.5px; }
+.edge { fill: none; stroke-width: 1.8; opacity: .55; transition: opacity .15s; }
+.edge.redirect { stroke-dasharray: 6 4; }
+.edge.link { stroke-dasharray: 2 4; }
+.dim .node:not(.on) { opacity: .18; }
+.dim .edge:not(.on) { opacity: .05; }
+.dim .edge.on { opacity: 1; stroke-width: 2.6; }
+.hidden { display: none; }
+aside { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; position: sticky; top: 16px; }
+aside h2 { margin: 0 0 2px; font-size: 18px; }
+aside .kind { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+aside h3 { margin: 14px 0 4px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+aside ul { margin: 0; padding-left: 18px; }
+aside li { margin: 2px 0; }
+aside code, .lead code { font-size: 13px; }
+/* ---- features ---- */
+.features h2, .walk h2 { margin: 0 0 8px; font-size: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.chip { font: inherit; font-size: 14px; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+  border-left: 4px solid var(--muted); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.chip.shop { border-left-color: var(--shop); }
+.chip.admin { border-left-color: var(--admin); }
+.chip:hover { border-color: var(--servlet); }
+.chip[aria-pressed="true"] { background: var(--servlet); color: #fff; border-color: var(--servlet); }
+.chip.small { font-size: 12.5px; padding: 3px 8px; margin: 2px 4px 2px 0; }
+/* walkthrough breaks out of main's 1280px: up to 1800px, centered, 16px gutters */
+.walk { margin-top: 28px; scroll-margin-top: 12px;
+  margin-inline: calc(50% - min(900px, 50vw - 24px)); }
+.walk[hidden] { display: none; }
+.walk .meta { color: var(--muted); margin: 0 0 6px; }
+.walk .files { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 22px; }
+.walk .files code { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; font-size: 12.5px; }
+.walk .step { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(280px, 1fr); gap: 16px; margin-bottom: 18px; align-items: start; }
+@media (max-width: 900px) { .walk .step { grid-template-columns: 1fr; } }
+/* code boxes always use an IntelliJ-Dark-like editor palette, in both page themes */
+.codebox { background: #1e1f22; color: #bcbec4; border: 1px solid #393b40; border-radius: 10px; overflow: hidden; }
+.codehead { display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: #2b2d30; color: #dfe1e5;
+  border-bottom: 1px solid #393b40; font-size: 12.5px; }
+.codehead .lines { color: #868a91 !important; }
+.codehead .path { font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.codehead .lines { margin-left: auto; color: var(--muted); white-space: nowrap; }
+.num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--servlet); color: #fff;
+  display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+pre.code { margin: 0; padding: 10px 0; overflow-x: auto; font: 12.5px/1.55 ui-monospace, Consolas, monospace; }
+pre.code .row { display: block; padding: 0 12px 0 0; white-space: pre; }
+pre.code { font-size: 13px; line-height: 1.6; }
+pre.code .row:hover { background: #26282e; }
+pre.code .ln { display: inline-block; width: 46px; padding-right: 16px; text-align: right; color: #4e5157; user-select: none; }
+.h-cm { color: #7a7e85; font-style: italic; }
+.h-kw { color: #cf8e6d; }
+.h-str { color: #6aab73; }
+.h-num { color: #2aacb8; }
+.h-ann, .h-dir { color: #b3ae60; }
+.h-fn { color: #56a8f5; }
+.h-fld { color: #c77dbb; }
+.h-const { color: #c77dbb; font-style: italic; }
+.h-tag { color: #d5b778; }
+.h-attr { color: #bababa; }
+.h-el { color: #c77dbb; }
+.explain { border-left: 3px solid var(--servlet); padding: 4px 0 4px 14px; }
+.explain h3 { margin: 0 0 6px; font-size: 16px; }
+.explain p { margin: 0; }
+.simple { background: color-mix(in srgb, var(--shop) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--shop) 35%, transparent);
+  border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; }
+.simple b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--shop); margin-bottom: 2px; }
+.explain code { font-size: 13px; }
+.tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; color: #fff; margin-left: 4px; vertical-align: 1px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Shopapp System Map</h1>
+  <p class="lead">How the shop web app is wired together. Click any box to see what it does and what it talks to.
+    Run <code>WebLauncher</code> → open <code>localhost:8080/shopapp/shop</code>.</p>
+
+  <div class="flow" aria-label="Life of one request">
+    <span class="step">🌐 Browser asks for a URL</span><span class="arrow">→</span>
+    <span class="step">🐱 Tomcat (WebLauncher) picks the Servlet by <code>@WebServlet</code></span><span class="arrow">→</span>
+    <span class="step">⚙️ Servlet calls a DAO</span><span class="arrow">→</span>
+    <span class="step">🗄️ DAO runs SQL via DBManager</span><span class="arrow">→</span>
+    <span class="step">📄 Servlet forwards results to a JSP</span><span class="arrow">→</span>
+    <span class="step">🌐 Browser shows HTML</span>
+  </div>
+
+  <section class="features">
+    <h2>Features</h2>
+    <p class="lead" style="margin-bottom:10px">Pick a feature to light up its part of the map and walk through its code, step by step, in the order a request runs.
+      The green <b>In simple words</b> notes picture the app as a shop: the <b>page</b> is the shop window, the <b>servlet</b> is the worker, the <b>DAO</b> is the storeroom clerk and the <b>database</b> is the storeroom.</p>
+    <div class="chips" id="featureChips"></div>
+  </section>
+
+  <div class="controls" id="controls"></div>
+
+  <div class="layout">
+    <div class="canvas"><svg id="map" role="img" aria-label="System diagram"></svg></div>
+    <aside id="info" aria-live="polite"></aside>
+  </div>
+
+  <section class="walk" id="walk" hidden></section>
+</main>
+
+<script src="features-data.js"></script>
+<script>
+const COLS = [
+  { title: 'Pages (JSP)', color: '--page' },
+  { title: 'Servlets (URL)', color: '--servlet' },
+  { title: 'DAO & Logic', color: '--logic' },
+  { title: 'MySQL shopdb', color: '--db' },
+];
+
+// side: 'shop' = customer side, 'admin' = admin side
+const NODES = [
+  // Pages
+  { id: 'shop.jsp', col: 0, sub: 'product search & list', side: 'shop', desc: 'Customer home page. Search box, category filter and sort; each row links to its detail page. Has the "Admin Login" link.' },
+  { id: 'shopDetail.jsp', col: 0, sub: 'one product', side: 'shop', desc: 'Shows one product to the customer, with a button to start an order.' },
+  { id: 'order.jsp', col: 0, sub: 'order form', side: 'shop', desc: 'Quantity, delivery method, name and password. Shows validation errors when the order is rejected.' },
+  { id: 'orderDone.jsp', col: 0, sub: 'order complete', side: 'shop', desc: 'Thank-you page with the delivery fee, total and this user\'s order history.' },
+  { id: 'login.jsp', col: 0, sub: 'admin login form', side: 'admin', desc: 'Name + password form for the admin.' },
+  { id: 'adminMenu.jsp', col: 0, sub: 'admin menu', side: 'admin', desc: 'Links to Product List, Add Product, Order List and Sales Report. "Logout" goes back to the shop.' },
+  { id: 'productList.jsp', col: 0, sub: 'all products', side: 'admin', desc: 'Admin table of every product, with Detail links and an Add Product link.' },
+  { id: 'productDetail.jsp', col: 0, sub: 'detail + delete', side: 'admin', desc: 'One product for the admin, with a Delete button.' },
+  { id: 'productAdd.jsp', col: 0, sub: 'new product form', side: 'admin', desc: 'Name, price, stock and category dropdown. Shows validation errors.' },
+  { id: 'orderList.jsp', col: 0, sub: 'all orders', side: 'admin', desc: 'Every order, newest first, with customer name.' },
+  { id: 'sales.jsp', col: 0, sub: 'sales report', side: 'admin', desc: 'Total sales, plus sales by product and by category.' },
+
+  // Servlets
+  { id: 'ShopServlet', col: 1, sub: '/shop', side: 'shop', desc: 'Reads keyword, categoryId and sort, then asks ProductDAO.search() for matching products and CategoryDAO for the filter dropdown.' },
+  { id: 'ShopDetailServlet', col: 1, sub: '/shopDetail?id=', side: 'shop', desc: 'Loads one product by id. Unknown id → redirect back to /shop.' },
+  { id: 'OrderServlet', col: 1, sub: '/order (GET + POST)', side: 'shop', desc: 'The biggest servlet. GET shows the form. POST validates the quantity, checks name/password, picks a Delivery (polymorphism: calcFee), saves the order, reduces stock and shows the result.' },
+  { id: 'LoginServlet', col: 1, sub: '/login', side: 'admin', desc: 'Checks name/password with UserDAO. Admin → redirect to /adminMenu, otherwise shows the form again with an error. No session is used, so the login is not remembered.' },
+  { id: 'AdminMenuServlet', col: 1, sub: '/adminMenu', side: 'admin', desc: 'Just shows the admin menu page.' },
+  { id: 'ProductListServlet', col: 1, sub: '/products', side: 'admin', desc: 'Loads all products for the admin table.' },
+  { id: 'ProductDetailServlet', col: 1, sub: '/productDetail?id=', side: 'admin', desc: 'Loads one product. Unknown id → redirect to /products.' },
+  { id: 'ProductDeleteServlet', col: 1, sub: '/productDelete (POST)', side: 'admin', desc: 'Deletes a product by id, then redirects to /products. Has no page of its own.' },
+  { id: 'ProductAddServlet', col: 1, sub: '/productAdd', side: 'admin', desc: 'GET shows the form with categories. POST validates with Validator, inserts the product, then redirects to /products.' },
+  { id: 'OrderListServlet', col: 1, sub: '/orders', side: 'admin', desc: 'Loads every order (joined with the user name).' },
+  { id: 'SalesServlet', col: 1, sub: '/sales', side: 'admin', desc: 'Three queries: total, by product, by category. Delivery fees are not counted as sales.' },
+
+  // Logic
+  { id: 'CategoryDAO', col: 2, sub: 'findAll', desc: 'Reads the category list (returns Category objects).' },
+  { id: 'ProductDAO', col: 2, sub: 'find · search · insert · delete · reduceStock', desc: 'Everything about products. Returns Product objects, with the category name joined in.' },
+  { id: 'Validator', col: 2, sub: 'util · input checks', desc: 'Static checks for form input: validateProduct(name, price, stock) and validateOrder(quantity). Returns a list of error messages.' },
+  { id: 'Delivery', col: 2, sub: 'Standard · Express', desc: 'Abstract class with calcFee(amount). StandardDelivery: 5000, free from 50000. ExpressDelivery: always 10000. No database needed.' },
+  { id: 'UserDAO', col: 2, sub: 'findByNameAndPassword', desc: 'Looks up a user by name + password. Returns a User (with role) or null.' },
+  { id: 'OrderDAO', col: 2, sub: 'insert · findAll · sums', desc: 'Saves orders, lists them (all or per user) and computes the sales totals (returns Order / Sales objects).' },
+
+  // Database
+  { id: 'category', col: 3, sub: 'id, name', desc: 'Product categories.' },
+  { id: 'product', col: 3, sub: 'id, name, price, stock, category_id', desc: 'Products for sale. category_id → category.' },
+  { id: 'users', col: 3, sub: 'id, name, password, role', desc: 'Customers and the admin. Named "users" (plural).' },
+  { id: 'orders', col: 3, sub: 'product, user, quantity, delivery…', desc: 'One row per order. Named "orders" because ORDER is an SQL keyword. Copies product name/price so history survives price changes.' },
+];
+
+// link = user clicks/submits, forward = servlet shows a JSP, redirect = browser sent to another URL,
+// calls = Java method call, sql = database table used
+const EDGES = [
+  ['shop.jsp', 'ShopServlet', 'link'], ['shop.jsp', 'ShopDetailServlet', 'link'], ['shop.jsp', 'LoginServlet', 'link'],
+  ['shopDetail.jsp', 'OrderServlet', 'link'], ['order.jsp', 'OrderServlet', 'link'],
+  ['login.jsp', 'LoginServlet', 'link'],
+  ['adminMenu.jsp', 'ProductListServlet', 'link'], ['adminMenu.jsp', 'ProductAddServlet', 'link'],
+  ['adminMenu.jsp', 'OrderListServlet', 'link'], ['adminMenu.jsp', 'SalesServlet', 'link'],
+  ['productList.jsp', 'ProductDetailServlet', 'link'], ['productDetail.jsp', 'ProductDeleteServlet', 'link'],
+  ['productAdd.jsp', 'ProductAddServlet', 'link'],
+
+  ['ShopServlet', 'shop.jsp', 'forward'], ['ShopDetailServlet', 'shopDetail.jsp', 'forward'],
+  ['OrderServlet', 'order.jsp', 'forward'], ['OrderServlet', 'orderDone.jsp', 'forward'],
+  ['LoginServlet', 'login.jsp', 'forward'], ['AdminMenuServlet', 'adminMenu.jsp', 'forward'],
+  ['ProductListServlet', 'productList.jsp', 'forward'], ['ProductDetailServlet', 'productDetail.jsp', 'forward'],
+  ['ProductAddServlet', 'productAdd.jsp', 'forward'], ['OrderListServlet', 'orderList.jsp', 'forward'],
+  ['SalesServlet', 'sales.jsp', 'forward'],
+
+  ['LoginServlet', 'AdminMenuServlet', 'redirect'], ['ProductAddServlet', 'ProductListServlet', 'redirect'],
+  ['ProductDeleteServlet', 'ProductListServlet', 'redirect'], ['ShopDetailServlet', 'ShopServlet', 'redirect'],
+  ['OrderServlet', 'ShopServlet', 'redirect'], ['ProductDetailServlet', 'ProductListServlet', 'redirect'],
+
+  ['ShopServlet', 'ProductDAO', 'calls'], ['ShopServlet', 'CategoryDAO', 'calls'],
+  ['ShopDetailServlet', 'ProductDAO', 'calls'],
+  ['OrderServlet', 'ProductDAO', 'calls'], ['OrderServlet', 'UserDAO', 'calls'], ['OrderServlet', 'OrderDAO', 'calls'],
+  ['OrderServlet', 'Validator', 'calls'], ['OrderServlet', 'Delivery', 'calls'],
+  ['LoginServlet', 'UserDAO', 'calls'],
+  ['ProductListServlet', 'ProductDAO', 'calls'], ['ProductDetailServlet', 'ProductDAO', 'calls'],
+  ['ProductDeleteServlet', 'ProductDAO', 'calls'],
+  ['ProductAddServlet', 'ProductDAO', 'calls'], ['ProductAddServlet', 'CategoryDAO', 'calls'], ['ProductAddServlet', 'Validator', 'calls'],
+  ['OrderListServlet', 'OrderDAO', 'calls'], ['SalesServlet', 'OrderDAO', 'calls'],
+
+  ['CategoryDAO', 'category', 'sql'], ['ProductDAO', 'product', 'sql'], ['ProductDAO', 'category', 'sql'],
+  ['UserDAO', 'users', 'sql'], ['OrderDAO', 'orders', 'sql'], ['OrderDAO', 'users', 'sql'], ['OrderDAO', 'category', 'sql'],
+].map(([from, to, type]) => ({ from, to, type }));
+
+const TYPES = {
+  link: { label: 'User clicks / submits', color: '--link', dash: true },
+  forward: { label: 'Servlet shows JSP', color: '--forward' },
+  redirect: { label: 'Redirect', color: '--redirect', dash: true },
+  calls: { label: 'Java call', color: '--calls' },
+  sql: { label: 'SQL (via DBManager)', color: '--sql' },
+};
+
+// ---- layout ----
+const W = 1180, NW = 200, NH = 46, GAP = 12, TOP = 56;
+const colX = [20, 340, 660, 960];
+const byCol = COLS.map((_, c) => NODES.filter(n => n.col === c));
+const tallest = Math.max(...byCol.map(l => l.length));
+const H = TOP + tallest * (NH + GAP) + 20;
+byCol.forEach((list, c) => {
+  const offset = (tallest - list.length) * (NH + GAP) / 2;
+  list.forEach((n, i) => { n.x = colX[c]; n.y = TOP + offset + i * (NH + GAP); });
+});
+const node = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+const svg = document.getElementById('map');
+const NS = 'http://www.w3.org/2000/svg';
+svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+const el = (tag, attrs, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e); return e;
+};
+const cssVar = v => `var(${v})`;
+
+COLS.forEach((c, i) => {
+  const t = el('text', { x: colX[i] + NW / 2, y: 30, 'text-anchor': 'middle', class: 'colhead' }, svg);
+  t.textContent = c.title;
+});
+
+const edgeLayer = el('g', {}, svg);
+const nodeLayer = el('g', {}, svg);
+
+EDGES.forEach(e => {
+  const a = node[e.from], b = node[e.to];
+  const ay = a.y + NH / 2, by = b.y + NH / 2;
+  let d;
+  if (a.col === b.col) { // redirect between servlets: loop out to the left
+    const x = a.x, bend = 40 + Math.abs(ay - by) * 0.08;
+    d = `M${x},${ay} C${x - bend},${ay} ${x - bend},${by} ${x},${by}`;
+  } else {
+    const ltr = a.col < b.col;
+    const x1 = ltr ? a.x + NW : a.x, x2 = ltr ? b.x : b.x + NW;
+    const mx = (x1 + x2) / 2;
+    d = `M${x1},${ay} C${mx},${ay} ${mx},${by} ${x2},${by}`;
+  }
+  e.el = el('path', { d, class: `edge ${e.type}`, stroke: cssVar(TYPES[e.type].color) }, edgeLayer);
+});
+
+NODES.forEach(n => {
+  const g = el('g', { class: 'node', tabindex: 0, role: 'button', 'aria-label': `${n.id}: ${n.sub}` }, nodeLayer);
+  el('rect', { class: 'box', x: n.x, y: n.y, width: NW, height: NH, rx: 8, stroke: cssVar(COLS[n.col].color) }, g);
+  if (n.side) el('rect', { x: n.x, y: n.y + 6, width: 4, height: NH - 12, rx: 2, fill: cssVar(n.side === 'shop' ? '--shop' : '--admin') }, g);
+  const t = el('text', { class: 't', x: n.x + 12, y: n.y + 19 }, g); t.textContent = n.id;
+  const s = el('text', { class: 's', x: n.x + 12, y: n.y + 36 }, g);
+  s.textContent = n.sub.length > 32 ? n.sub.slice(0, 31) + '…' : n.sub;
+  n.el = g;
+  g.addEventListener('click', ev => { ev.stopPropagation(); select(selected === n ? null : n); });
+  g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(selected === n ? null : n); } });
+});
+
+// ---- controls ----
+const controls = document.getElementById('controls');
+for (const [type, t] of Object.entries(TYPES)) {
+  const lab = document.createElement('label');
+  lab.innerHTML = `<input type="checkbox" checked> <span class="swatch ${t.dash ? 'dash' : ''}" style="border-color:${cssVar(t.color)}"></span>${t.label}`;
+  lab.querySelector('input').addEventListener('change', ev =>
+    EDGES.filter(e => e.type === type).forEach(e => e.el.classList.toggle('hidden', !ev.target.checked)));
+  controls.appendChild(lab);
+}
+const sideLegend = document.createElement('span');
+sideLegend.innerHTML = `<span class="tag" style="background:${cssVar('--shop')}">customer</span><span class="tag" style="background:${cssVar('--admin')}">admin</span> side`;
+controls.appendChild(sideLegend);
+
+// ---- selection ----
+let selected = null;
+const info = document.getElementById('info');
+const KIND = ['Page (JSP in WEB-INF)', 'Servlet', 'DAO / helper class', 'MySQL table'];
+const DEFAULT_INFO = `
+  <h2>Layers, left to right</h2>
+  <div class="kind">Click a box to trace its connections.</div>
+  <ul>
+    <li><b>Pages</b>: JSP files in <code>WEB-INF</code>. Browsers can't open them directly, only a servlet can forward to them.</li>
+    <li><b>Servlets</b>: one class per URL. They read the request, call DAOs and pick the page.</li>
+    <li><b>DAO &amp; Logic</b>: DAOs hold all SQL and return model objects (Product, Order, User…). Validator checks input; Delivery computes fees.</li>
+    <li><b>MySQL</b>: database <code>shopdb</code>. Every DAO connects through <code>DBManager.getConnection()</code>.</li>
+  </ul>
+  <h3>Also in the project</h3>
+  <ul>
+    <li><code>WebLauncher</code>: starts embedded Tomcat on port 8080.</li>
+    <li><code>Main</code>: console test of the DAOs (no web).</li>
+    <li><code>sql/shopdb_setup.sql</code>: creates and fills the tables.</li>
+  </ul>`;
+
+function clearHighlight() {
+  if (selected) selected.el.classList.remove('sel');
+  selected = null;
+  svg.classList.remove('dim');
+  NODES.forEach(m => m.el.classList.remove('on'));
+  EDGES.forEach(e => e.el.classList.remove('on'));
+}
+
+function select(n) {
+  clearHighlight();
+  if (n) setFeature(null, true);
+  selected = n;
+  svg.classList.toggle('dim', !!n);
+  if (!n) { info.innerHTML = DEFAULT_INFO; return; }
+  n.el.classList.add('sel', 'on');
+  const out = [], inc = [];
+  EDGES.forEach(e => {
+    if (e.from === n.id) { out.push(e); e.el.classList.add('on'); node[e.to].el.classList.add('on'); }
+    if (e.to === n.id) { inc.push(e); e.el.classList.add('on'); node[e.from].el.classList.add('on'); }
+  });
+  const list = (arr, key) => arr.length
+    ? '<ul>' + arr.map(e => `<li>${e[key]} <span style="color:${cssVar(TYPES[e.type].color)}">· ${TYPES[e.type].label}</span></li>`).join('') + '</ul>'
+    : '<div class="kind">none</div>';
+  const side = n.side ? `<span class="tag" style="background:${cssVar(n.side === 'shop' ? '--shop' : '--admin')}">${n.side === 'shop' ? 'customer' : 'admin'}</span>` : '';
+  const used = FEATURES.filter(f => f.nodes.includes(n.id));
+  info.innerHTML = `<h2>${n.id}${side}</h2><div class="kind">${KIND[n.col]} · <code>${n.sub}</code></div>
+    <p>${n.desc}</p><h3>Goes to</h3>${list(out, 'to')}<h3>Comes from</h3>${list(inc, 'from')}
+    <h3>Used in features</h3><div id="usedIn">${used.length ? '' : '<div class="kind">none</div>'}</div>`;
+  const usedIn = info.querySelector('#usedIn');
+  used.forEach(f => usedIn.appendChild(featureChip(f, 'small')));
+}
+
+// ---- features: walkthroughs generated by build-features.mjs ----
+const FEATURES = window.FEATURES || [];
+const walk = document.getElementById('walk');
+const chipBox = document.getElementById('featureChips');
+let currentFeature = null;
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function featureChip(f, extra = '') {
+  const b = document.createElement('button');
+  b.className = `chip ${f.side || ''} ${extra}`;
+  b.textContent = f.title;
+  b.dataset.feature = f.id;
+  b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', ev => { ev.stopPropagation(); setFeature(currentFeature === f ? null : f); });
+  return b;
+}
+if (!FEATURES.length) chipBox.innerHTML = '<p class="kind">features-data.js is missing. Run <code>node docs/build-features.mjs</code>.</p>';
+FEATURES.forEach(f => chipBox.appendChild(featureChip(f)));
+
+// Tiny line-by-line syntax highlighter (colors like IntelliJ Dark).
+// shortcut: works per line, so a /* ... */ or <%-- --%> comment spanning lines is not colored; fine for these snippets.
+const HL = {
+  java: [
+    ['cm', /\/\/.*|\/\*.*?\*\//],
+    ['str', /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])'/],
+    ['ann', /@\w+/],
+    ['kw', /\b(?:abstract|boolean|break|case|catch|class|default|else|extends|final|for|if|import|int|new|null|package|private|protected|public|return|static|super|switch|this|throw|throws|try|void|while|true|false)\b/],
+    ['fn', /(?<=\b(?:void|int|boolean|[A-Z]\w*(?:<[\w<>, ]*>)?)\s+)[a-z]\w*(?=\()/],
+    ['fld', /(?<=\bthis\.)\w+/],
+    ['const', /\b[A-Z][A-Z0-9_]{2,}\b/],
+    ['num', /\b\d+\b/],
+  ],
+  sql: [
+    ['cm', /--.*/],
+    ['str', /'[^']*'/],
+    ['kw', /\b(?:SELECT|FROM|WHERE|JOIN|ON|AS|AND|OR|ORDER|BY|GROUP|ASC|DESC|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DROP|DATABASE|INT|VARCHAR|DATETIME|NOT|NULL|PRIMARY|KEY|FOREIGN|REFERENCES|AUTO_INCREMENT|UNIQUE|DEFAULT|CURRENT_TIMESTAMP)\b/],
+    ['num', /\b\d+\b/],
+  ],
+  jsp: [
+    ['cm', /<%--.*?--%>|<!--.*?-->/],
+    ['dir', /<%@.*?%>/],
+    ['el', /\$\{[^}]*\}/],
+    ['str', /"[^"]*"/],
+    ['tag', /<\/?[\w:]+|\/?>/],
+    ['attr', /\b[\w-]+(?==)/],
+  ],
+};
+const HL_RE = Object.fromEntries(Object.entries(HL).map(([k, rules]) =>
+  [k, new RegExp(rules.map(([, r]) => `(${r.source})`).join('|'), 'g')]));
+const langOf = file => file.endsWith('.java') ? 'java' : file.endsWith('.sql') ? 'sql' : 'jsp';
+
+function codeLine(text, lang) {
+  const rules = HL[lang], re = HL_RE[lang];
+  let out = '', last = 0;
+  re.lastIndex = 0;
+  for (let m; (m = re.exec(text)); ) {
+    if (!m[0]) { re.lastIndex++; continue; }
+    const cls = rules[m.slice(1).findIndex(g => g !== undefined)][0];
+    let tok = esc(m[0]);
+    // EL inside a JSP attribute value keeps its own color
+    if (lang === 'jsp' && cls === 'str') tok = tok.replace(/\$\{[^}]*\}/g, '<span class="h-el">$&</span>');
+    out += esc(text.slice(last, m.index)) + `<span class="h-${cls}">${tok}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(text.slice(last));
+}
+console.assert(codeLine('int x = 5; // hi', 'java') === '<span class="h-kw">int</span> x = <span class="h-num">5</span>; <span class="h-cm">// hi</span>', 'highlighter self-check');
+
+function setFeature(f, keepNode) {
+  currentFeature = f;
+  document.querySelectorAll('.chip[data-feature]').forEach(c =>
+    c.setAttribute('aria-pressed', String(!!f && c.dataset.feature === f.id)));
+  if (!f) { walk.hidden = true; if (!keepNode) { clearHighlight(); info.innerHTML = DEFAULT_INFO; } return; }
+
+  clearHighlight();
+  info.innerHTML = DEFAULT_INFO;
+  const ids = new Set(f.nodes.filter(id => node[id]));
+  svg.classList.add('dim');
+  ids.forEach(id => node[id].el.classList.add('on'));
+  EDGES.forEach(e => { if (ids.has(e.from) && ids.has(e.to)) e.el.classList.add('on'); });
+
+  const side = f.side ? `<span class="tag" style="background:${cssVar(f.side === 'shop' ? '--shop' : '--admin')}">${f.side === 'shop' ? 'customer' : 'admin'}</span>` : '';
+  walk.innerHTML = `
+    <h2>${esc(f.title)}${side}</h2>
+    <p>${f.summary}</p>
+    ${f.url ? `<p class="meta">Try it: <code>localhost:8080/shopapp${esc(f.url)}</code></p>` : ''}
+    <div class="files">${f.files.map(p => `<code>${esc(p)}</code>`).join('')}</div>
+    ${f.steps.map((s, i) => `
+      <div class="step">
+        <div class="codebox">
+          <div class="codehead"><span class="num">${i + 1}</span><span class="path">${esc(s.file)}</span>
+            <span class="lines">${s.start === s.end ? 'line ' + s.start : 'lines ' + s.start + '–' + s.end}</span></div>
+          <pre class="code">${s.code.split('\n').map((l, k) => `<span class="row"><span class="ln">${s.start + k}</span>${codeLine(l, langOf(s.file))}</span>`).join('')}</pre>
+        </div>
+        <div class="explain"><h3>${esc(s.title)}</h3>
+          ${s.simple ? `<div class="simple"><b>In simple words</b>${esc(s.simple)}</div>` : ''}
+          <p>${s.text}</p></div>
+      </div>`).join('')}`;
+  walk.hidden = false;
+  walk.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+svg.addEventListener('click', () => { select(null); setFeature(null); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { select(null); setFeature(null); } });
+select(null);
+// system-map.html#order opens that feature directly
+const linked = FEATURES.find(f => '#' + f.id === location.hash);
+if (linked) setFeature(linked);
+
+// self-check: every edge points at a real node
+console.assert(EDGES.every(e => node[e.from] && node[e.to]), 'edge points at unknown node');
+</script>
+</body>
+</html>
