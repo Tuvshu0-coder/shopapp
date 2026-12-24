@@ -1,5 +1,3 @@
-// CategoryDAO: reads the category table (Lesson 11).
-// Only one method: the list for the <select> boxes (Add Product, Shop).
 package dao;
 
 import java.sql.Connection;
@@ -14,7 +12,6 @@ import util.DBManager;
 
 public class CategoryDAO {
 
-    // All categories in id order: PC(1), Book(2), Food(3), Clothes(4).
     public List<Category> findAll() throws SQLException {
         String sql = "SELECT id, name FROM category ORDER BY id ASC";
         List<Category> list = new ArrayList<>();

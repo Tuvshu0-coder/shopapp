@@ -1,4 +1,3 @@
-// OrderDAO: the orders table (Lesson 15) and the sales report queries (Lesson 16).
 package dao;
 
 import java.sql.Connection;
@@ -14,8 +13,6 @@ import util.DBManager;
 
 public class OrderDAO {
 
-    // F-06/F-07: save a new order. id and ordered_at are not written:
-    // AUTO_INCREMENT and DEFAULT CURRENT_TIMESTAMP fill them.
     public int insert(Order order) throws SQLException {
         String sql = "INSERT INTO orders (product_id, product_name, price, category_id, user_id, "
                    + "quantity, delivery_name, delivery_fee) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
@@ -33,7 +30,6 @@ public class OrderDAO {
         }
     }
 
-    // F-08 (Order History on the Order Complete screen): one customer's orders, newest first.
     public List<Order> findByUserId(int userId) throws SQLException {
         String sql = "SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC";
         List<Order> list = new ArrayList<>();
@@ -49,8 +45,6 @@ public class OrderDAO {
         return list;
     }
 
-    // F-17 (admin Order List): everyone's orders, newest first,
-    // JOINed with users to get the customer's name.
     public List<Order> findAll() throws SQLException {
         String sql = "SELECT o.*, u.name AS user_name "
                    + "FROM orders o JOIN users u ON o.user_id = u.id "
@@ -68,10 +62,6 @@ public class OrderDAO {
         return list;
     }
 
-    // F-18 "By Product": GROUP BY = make one row per product name,
-    // SUM(...) adds up the rows in each group. Sorted by product ID (same order as the
-    // product list; total test No.33 expects Wireless Mouse before Milk Tea).
-    // Uses the COPIED product_name, so deleted products still appear.
     public List<Sales> sumByProduct() throws SQLException {
         String sql = "SELECT product_name AS name, SUM(quantity) AS quantity, "
                    + "SUM(price * quantity) AS amount "
@@ -79,8 +69,6 @@ public class OrderDAO {
         return toSalesList(sql);
     }
 
-    // F-18 "By Category": JOIN category to turn category_id into a name,
-    // one row per category, in category id order.
     public List<Sales> sumByCategory() throws SQLException {
         String sql = "SELECT c.name AS name, SUM(o.quantity) AS quantity, "
                    + "SUM(o.price * o.quantity) AS amount "
@@ -89,21 +77,16 @@ public class OrderDAO {
         return toSalesList(sql);
     }
 
-    // F-18 "Total sales": sum of price x quantity of ALL orders (delivery fee NOT included).
-    // SUM of zero rows is NULL in SQL, so COALESCE(..., 0) turns it into 0.
     public int sumAll() throws SQLException {
         String sql = "SELECT COALESCE(SUM(price * quantity), 0) AS total FROM orders";
         try (Connection con = DBManager.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            rs.next(); // an aggregate query always returns exactly one row
+            rs.next();
             return rs.getInt("total");
         }
     }
 
-    // ----- helpers -----
-
-    // Run a GROUP BY query whose columns are named name / quantity / amount.
     private List<Sales> toSalesList(String sql) throws SQLException {
         List<Sales> list = new ArrayList<>();
         try (Connection con = DBManager.getConnection();
@@ -116,7 +99,6 @@ public class OrderDAO {
         return list;
     }
 
-    // Current row -> Order. ordered_at is read as a String ("2026-10-01 10:15:00").
     private Order toOrder(ResultSet rs) throws SQLException {
         return new Order(
                 rs.getInt("id"),

@@ -1,5 +1,3 @@
-// Category = one row of the "category" table (PC, Book, Food, Clothes). Used from Lesson 11.
-// Used to fill the <select> boxes on the Add Product and Shop screens.
 package model;
 
 public class Category {

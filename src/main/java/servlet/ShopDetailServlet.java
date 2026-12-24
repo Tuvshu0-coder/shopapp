@@ -1,6 +1,3 @@
-// ShopDetailServlet: S-07 Product Detail for customers, F-05.  URL: /shopDetail?id=1 (GET)
-// Same idea as ProductDetailServlet, but goes back to /shop and uses the customer JSP
-// (orange, with an "Order" button instead of "Delete").
 package servlet;
 
 import java.io.IOException;

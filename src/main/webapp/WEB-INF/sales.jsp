@@ -1,9 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%--
-  S-11 Sales Report (admin). Receives: totalSales (int), productSales and categorySales
-  (List<Sales>). Sales = price x quantity, delivery fees NOT included.
---%>
 <!DOCTYPE html>
 <html>
 <head>
@@ -17,7 +13,7 @@
 <p>Total sales: <b>${totalSales}</b></p>
 
 <c:if test="${empty productSales}">
-    <p>There are no orders.</p>  <%-- M-12 --%>
+    <p>There are no orders.</p>
 </c:if>
 
 <c:if test="${not empty productSales}">

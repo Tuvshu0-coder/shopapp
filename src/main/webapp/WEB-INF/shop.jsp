@@ -1,11 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%--
-  S-06 Shop (customer, orange: <body class="customer">).
-  Receives: productList, count, categoryList, keyword, categoryId, sort.
-  ONE form with method="get" holds keyword + category + sort, so both the Search and
-  the Sort button send ALL conditions (F-02 to F-04 work together).
---%>
 <!DOCTYPE html>
 <html>
 <head>
@@ -34,10 +28,10 @@
     <button type="submit">Sort</button>
 </form>
 
-<p>${count} products found.</p>  <%-- M-02 --%>
+<p>${count} products found.</p>
 
 <c:if test="${empty productList}">
-    <p>There are no products.</p>  <%-- M-01 --%>
+    <p>There are no products.</p>
 </c:if>
 
 <c:if test="${not empty productList}">

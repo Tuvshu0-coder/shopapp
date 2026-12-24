@@ -1,7 +1,3 @@
-// AdminMenuServlet: S-05 Admin Menu, F-12.  URL: /adminMenu (GET)
-// No data needed: it only shows the JSP with links to the admin screens.
-// (Even a page with no data goes through a Servlet, because JSPs in WEB-INF
-//  can't be opened directly by the browser.)
 package servlet;
 
 import java.io.IOException;

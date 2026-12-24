@@ -1,6 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- S-10 Order List (admin). Receives: orderList (newest first, with userName from the JOIN). --%>
 <!DOCTYPE html>
 <html>
 <head>
@@ -13,7 +12,7 @@
 <p><a href="adminMenu">Back to Menu</a></p>
 
 <c:if test="${empty orderList}">
-    <p>There are no orders.</p>  <%-- M-12 --%>
+    <p>There are no orders.</p>
 </c:if>
 
 <c:if test="${not empty orderList}">

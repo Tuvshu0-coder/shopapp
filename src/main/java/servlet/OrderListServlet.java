@@ -1,5 +1,3 @@
-// OrderListServlet: S-10 Order List (admin), F-17.  URL: /orders (GET)
-// Everyone's orders, newest first, with the customer's name (JOIN in OrderDAO.findAll).
 package servlet;
 
 import java.io.IOException;

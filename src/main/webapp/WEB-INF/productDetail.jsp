@@ -1,9 +1,4 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%--
-  S-02 Product Detail (admin). Receives: product (Product).
-  No JSTL tags here, so the taglib line is not needed.
-  Delete = a POST form with the id in a hidden field (no confirmation screen; F-23 is optional).
---%>
 <!DOCTYPE html>
 <html>
 <head>

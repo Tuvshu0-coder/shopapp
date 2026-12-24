@@ -1,8 +1,4 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%--
-  S-05 Admin Menu. Only links. "Logout" just goes to the Shop: no session is used,
-  so there is nothing to forget (要件定義書 7, No.1).
---%>
 <!DOCTYPE html>
 <html>
 <head>

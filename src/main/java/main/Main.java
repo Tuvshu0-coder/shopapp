@@ -1,9 +1,3 @@
-// Main: checks the DAO methods in the CONSOLE, before building any web page.
-// Lesson rule (機能設計書 2.2): "after making a model class, call the DAO from Main
-// to confirm it works". Right-click -> Run 'Main.main()'.
-//
-// It READS data, except delete(8) (worksheet 11, STEP 5): run sql/shopdb_setup.sql afterwards.
-// The Delivery part needs no database at all: it just shows polymorphism in action.
 package main;
 
 import java.sql.SQLException;
@@ -26,13 +20,11 @@ import model.User;
 public class Main {
 
     public static void main(String[] args) {
-        // ----- Delivery (OOP: abstract class + inheritance + polymorphism) -----
         System.out.println("=== Delivery fees ===");
-        List<Delivery> deliveries = new ArrayList<>();   // parent type...
-        deliveries.add(new StandardDelivery());          // ...holds child objects
+        List<Delivery> deliveries = new ArrayList<>();
+        deliveries.add(new StandardDelivery());
         deliveries.add(new ExpressDelivery());
         for (Delivery d : deliveries) {
-            // Same call, different result depending on the real class:
             System.out.println(d.getName() + ": amount 45000 -> fee " + d.calcFee(45000)
                     + ", amount 90000 -> fee " + d.calcFee(90000));
         }
@@ -72,8 +64,6 @@ public class Main {
                 System.out.println(p.getName());
             }
 
-            // STEP 5: this DELETES Wool Socks (id 8). Run sql/shopdb_setup.sql afterwards to restore it.
-            // Running Main twice prints result:0 the 2nd time (already deleted).
 
             System.out.println("\n=== ProductDAO.delete(8) ===");
             System.out.println("result:" + productDAO.delete(8));
@@ -112,7 +102,6 @@ public class Main {
             e.printStackTrace();
         }
 
-        // Lesson 12, STEP 4: CategoryDAO.findAll()
         System.out.println("\n=== CategoryDAO.findAll() ===");
         try {
             for (Category c : new CategoryDAO().findAll()) {
@@ -123,8 +112,6 @@ public class Main {
             e.printStackTrace();
         }
 
-        // Lesson 12, STEP 4: ProductDAO.insert(). Adds a Desk Lamp every run;
-        // run sql/shopdb_setup.sql to reset.
         System.out.println("\n=== ProductDAO.insert() ===");
         try {
             System.out.println("result:" + new ProductDAO().insert(new Product(0, "Desk Lamp", 30000, 4, 1)));

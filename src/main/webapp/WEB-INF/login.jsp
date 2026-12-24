@@ -1,9 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%--
-  S-04 Admin Login. Receives (only after a failed login): errors (M-08) and name.
-  type="password" hides the typed characters. The password is never put back.
---%>
 <!DOCTYPE html>
 <html>
 <head>

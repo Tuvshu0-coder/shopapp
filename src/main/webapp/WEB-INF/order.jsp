@@ -1,10 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%--
-  S-08 Order (customer). Receives: product, deliveryList (List<Delivery>), and after a
-  mistake also errors + name/quantity/deliveryName.
-  Quantity shows 1 the first time ("empty quantity ? 1 : quantity").
---%>
 <!DOCTYPE html>
 <html>
 <head>
@@ -20,7 +15,6 @@
     <tr><th>Stock</th><td>${product.stock}</td></tr>
 </table>
 
-<%-- M-08 to M-10 --%>
 <c:forEach var="error" items="${errors}">
     <p class="error">${error}</p>
 </c:forEach>
@@ -32,7 +26,6 @@
     <label>Quantity<br><input type="text" name="quantity" value="${empty quantity ? 1 : quantity}"></label>
     <label>Delivery<br>
         <select name="deliveryName">
-            <%-- d is a StandardDelivery or ExpressDelivery; ${d.name} calls getName() --%>
             <c:forEach var="d" items="${deliveryList}">
                 <option value="${d.name}" <c:if test="${deliveryName == d.name}">selected</c:if>>${d.name}</option>
             </c:forEach>

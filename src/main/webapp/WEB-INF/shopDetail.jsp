@@ -1,8 +1,4 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%--
-  S-07 Product Detail for customers. Receives: product.
-  The title is the product name. "Order" is a GET form that opens /order?id=...
---%>
 <!DOCTYPE html>
 <html>
 <head>

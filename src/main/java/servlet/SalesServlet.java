@@ -1,5 +1,3 @@
-// SalesServlet: S-11 Sales Report (admin), F-18.  URL: /sales (GET)
-// Three queries: total, by product, by category. Delivery fees are NOT counted as sales.
 package servlet;
 
 import java.io.IOException;

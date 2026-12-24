@@ -1,9 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%--
-  S-09 Order Complete + Order History. Receives: order (this order), orderList (history).
-  ${order.amount} and ${order.total} call getAmount()/getTotal(): calculated, not stored.
---%>
 <!DOCTYPE html>
 <html>
 <head>
@@ -13,7 +9,7 @@
 </head>
 <body class="customer">
 <h1>Thank you for your order</h1>
-<p class="success">Your order has been placed.</p>  <%-- M-11 --%>
+<p class="success">Your order has been placed.</p>
 
 <table>
     <tr><th>Name</th><td>${order.userName}</td></tr>

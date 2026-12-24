@@ -1,19 +1,13 @@
-// Product = one row of the "product" table, as a Java object (Lesson 10).
-//
-// OOP point: ENCAPSULATION. All fields are private; other classes read/change them only
-// through getters/setters. JSP's ${product.name} actually calls getName().
 package model;
 
 public class Product {
-    private int id;              // product.id (AUTO_INCREMENT)
-    private String name;         // product.name
-    private int price;           // product.price
-    private int stock;           // product.stock (how many the shop has)
-    private int categoryId;      // product.category_id (FOREIGN KEY -> category.id)
-    private String categoryName; // NOT a product column: comes from JOIN with category
+    private int id;
+    private String name;
+    private int price;
+    private int stock;
+    private int categoryId;
+    private String categoryName;
 
-    // When adding a new product, pass id = 0 (MySQL decides the real id).
-    // categoryName is not in the constructor; the DAO sets it with setCategoryName.
     public Product(int id, String name, int price, int stock, int categoryId) {
         this.id = id;
         this.name = name;
